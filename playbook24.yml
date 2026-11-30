@@ -1,0 +1,28 @@
+---
+- name: Implementing handlers
+  hosts: all
+  tasks:
+    - name: Install apache2
+      apt:
+        name: apache2
+        state: present
+        update_cache: yes
+      notify: Check url response
+    - name: Edit the index.html file
+      copy:
+        content: "Welcome to my IntelliQ-IT"
+        dest: /var/www/html/index.html
+      notify: Restart apache2
+  handlers:
+    - name: Restart apache2
+      service:
+        name: apache2
+        state: restarted
+    - name: Check url response
+      uri:
+        url: "{{item}}"
+        status_code: 200
+      loop:
+        - http://20.55.40.121
+        - http://74.235.97.85
+...
