@@ -1,0 +1,69 @@
+---
+- name: Install required s/w's on the devservers
+  hosts: devserver
+  tasks:
+    - name: Install all the necessary s/w's
+      apt:
+        name: "{{item.a}}"
+        state: "{{item.b}}"
+        update_cache: "{{item.c}}"
+      loop:
+        - {a: git,b: present,c: yes}
+        - {a: maven,b: present,c: no}
+        - {a: openjdk-21-jdk,b: present,c: no}
+- name: Install required s/w's on the qaservers
+  hosts: qaserver
+  tasks:
+    - name: Install all the necessary s/w's
+      apt:
+        name: "{{item.a}}"
+        state: "{{item.b}}"
+        update_cache: "{{item.c}}"
+      loop:
+        - {a: git,b: present,c: yes}
+        - {a: openjdk-21-jdk,b: present,c: no}
+        - {a: tomcat10,b: present,c: no}
+        - {a: tomcat10-admin,b: present,c: no}
+- name: Install required s/w's on the prodservers
+  hosts: prodserver
+  tasks:
+    - name: Install all the necessary s/w's
+      apt:
+        name: "{{item.a}}"
+        state: "{{item.b}}"
+        update_cache: "{{item.c}}"
+      loop:
+        - {a: tomcat10,b: present,c: no}
+        - {a: tomcat10-admin,b: present,c: no}
+- name: Continuous Download and Continuous Build
+  hosts: devserver
+  tasks:
+    - name: Download the development code from github
+      git:
+        repo: https://github.com/IntelliqDevops/maven.git
+        dest: dev-git
+    - name: Create an artifact from the code
+      shell: cd dev-git;mvn package
+    - name: Fetch the artifact form devserver to the controller
+      fetch:
+        src: dev-git/webapp/target/webapp.war
+        dest: /tmp
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
