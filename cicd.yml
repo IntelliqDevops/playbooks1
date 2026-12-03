@@ -48,7 +48,26 @@
       fetch:
         src: dev-git/webapp/target/webapp.war
         dest: /tmp
-
+- name: Continuous Deployment and Continuous Testing
+  hosts: qaserver
+  tasks:
+    - name: Copy artifact into the tomcat on qaserver
+      copy:
+        src: /tmp/20.15.161.61/dev-git/webapp/target/webapp.war
+        dest: /var/lib/tomcat10/webapps/testapp.war
+    - name: Download the selenium scripts
+      git:
+        repo: https://github.com/IntelliqDevops/FunctionalTesting.git
+        dest: test-git
+    - name: Run the selenium scripts
+      shell: java -jar test-git/testing.jar
+- name: Continuous Delivery
+  hosts: prodserver
+  tasks:
+    - name: Copy artifact into the tomcat on prodserver
+      copy:
+        src: /tmp/20.15.161.61/dev-git/webapp/target/webapp.war
+        dest: /var/lib/tomcat10/webapps/prodapp.war
 
 
 

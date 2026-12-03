@@ -1,0 +1,41 @@
+---
+- name: Install apache/htppd based on OS falvour
+  hosts: all
+  tasks:
+    - name: Install apache2 on ubuntu servers
+      apt:
+        name: apache2
+        state: present
+        update_cache: yes
+      when: ansible_distribution == "Ubuntu"
+    - name: Install httpd on redhat servers
+      yum:
+        name: httpd
+        state: present
+        update_cache: yes
+      when: ansible_distribution == "RedHat"
+    - name: Edit the index.html file
+      copy:
+        content: "IntelliQ"
+        dest: /var/www/html/index.html
+    - name: Restart apache2 on ubuntu server
+      service:
+        name: apache2
+        state: restarted
+      when: ansible_distribution == "Ubuntu"
+    - name: Restart httpd on redhat server
+      service:
+        name: httpd
+        state: restarted
+      when: ansible_distribution == "RedHat"
+    - name: Check apache2/httpd response on all the servers
+      uri:
+        url: "{{item}}"
+        status_code: 200
+      loop:
+        - http://74.235.97.85
+        - http://20.55.40.121
+        - http://20.15.161.61
+        - http://130.131.160.208
+
+
