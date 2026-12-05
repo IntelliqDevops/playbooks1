@@ -1,0 +1,10 @@
+---
+- name: Check apache reponse on all servers
+  uri:
+    url: "{{item}}"
+    status_code: 200
+  loop:
+    - http://20.15.164.37
+    - http://20.118.209.134
+...
+
